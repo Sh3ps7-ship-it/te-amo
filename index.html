@@ -535,11 +535,41 @@ $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth
 </script>
 <style>
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -6px 24px rgb(80 0 30 / .2)}
-#bar iframe{display:block;width:100%;max-width:640px;height:80px;margin:0 auto;border:0;border-radius:12px}
+#bar>div{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.yt{width:144px;aspect-ratio:16/9;flex:none;border-radius:10px;overflow:hidden;background:#000}
+.yt iframe,.yt>div{width:100%;height:100%;display:block;border:0}
+#bar b{display:block;font-size:16px}#bar small{color:var(--soft);font-size:13px}
+#ytp{background:var(--acc);color:#fff;margin-left:auto;padding:10px 16px;flex:none}
 body{padding-bottom:110px}
 </style>
-<div id="bar">
-  <iframe title="Tinta de Amor no Spotify" src="https://open.spotify.com/embed/track/7t3wklxMH2VWU3VllAdMFz?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-</div>
+<div id="bar"><div>
+  <div class="yt"><div id="yt"></div></div>
+  <div><b>Tinta de Amor</b><small>Henrique &amp; Juliano</small></div>
+  <button id="ytp">Tocar</button>
+</div></div>
+
+<script>
+{
+const VID='qXznQcYrc_I';
+let pl=null,ready=false,want=!!window.__open,userPaused=false;
+const btn=document.getElementById('ytp');
+const go=()=>{want=true;userPaused=false;if(ready){try{pl.unMute();pl.playVideo();}catch(e){}}};
+window.onYouTubeIframeAPIReady=()=>{
+  pl=new YT.Player('yt',{videoId:VID,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1},
+    events:{
+      onReady:()=>{ready=true;if(want)go();},
+      onStateChange:e=>{
+        btn.textContent=e.data===1?'Pausar':'Tocar';
+        if(e.data===0){pl.seekTo(0,true);pl.playVideo();}                                  // acabou: repete
+        else if(e.data===2&&want&&!userPaused){setTimeout(()=>{if(!userPaused&&pl.getPlayerState()===2)pl.playVideo();},500);} // parou sozinha: continua
+      }}});
+};
+document.getElementById('open').addEventListener('click',go);
+btn.addEventListener('click',()=>{if(!ready){go();return;}if(pl.getPlayerState()===1){userPaused=true;pl.pauseVideo();}else go();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&want&&!userPaused)pl.playVideo();});
+document.getElementById('again').addEventListener('click',()=>{userPaused=false;want=true;if(ready){pl.seekTo(0,true);pl.playVideo();}});
+}
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
 </body>
 </html>
