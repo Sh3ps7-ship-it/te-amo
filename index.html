@@ -26,9 +26,7 @@ button:focus-visible,.btn:focus-visible,label:focus-within{outline:3px solid var
 #intro.off{opacity:0;visibility:hidden}
 #intro h1{font:400 clamp(44px,12vw,72px)/1.05 "Great Vibes",cursive;margin:0 0 8px;color:var(--acc)}
 #intro p{margin:0 0 28px;color:var(--soft)}
-#open{background:none;color:var(--soft);font-size:14px;text-decoration:underline;margin-top:6px}
-.cta{font-weight:700;color:var(--acc)!important;font-size:18px;margin:0 0 12px!important;animation:beat 1.6s ease-in-out infinite}
-#slot{width:min(90vw,480px);height:152px;margin:0 auto}
+#open{background:var(--acc);color:#fff;font-size:18px;padding:14px 32px;animation:beat 1.6s ease-in-out infinite}
 .seal{width:96px;height:96px;margin:0 auto 20px}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 </style>
@@ -37,9 +35,7 @@ button:focus-visible,.btn:focus-visible,label:focus-within{outline:3px solid var
     <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z" fill="#e91e63"/></svg>
     <h1>Para Laina</h1>
     <p>Tem uma coisa aqui que eu fiz pra você.</p>
-    <p class="cta">Aperte o play para abrir</p>
-    <div id="slot"></div>
-    <button id="open">abrir sem música</button>
+    <button id="open">Toque para abrir</button>
   </div>
 </div>
 
@@ -525,38 +521,12 @@ $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth
 }
 </script>
 <style>
-#spbox{position:fixed;z-index:7;border-radius:12px;overflow:hidden;height:152px;transition:all .6s ease}
-#spbox iframe{display:block}
-body.opened #spbox{left:10px!important;right:10px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:640px;margin:0 auto;height:80px}
-body.opened{padding-bottom:150px}
-#full{display:none;position:fixed;z-index:7;left:10px;right:10px;bottom:calc(94px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;text-align:center;background:#1db954;color:#07210f;font-weight:700;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgb(0 0 0 / .2)}
-body.opened.preview #full{display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -6px 24px rgb(80 0 30 / .2)}
+#bar iframe{display:block;width:100%;max-width:640px;height:80px;margin:0 auto;border:0;border-radius:12px}
+body{padding-bottom:110px}
 </style>
-<div id="spbox"><div id="spot"></div></div>
-<a id="full" href="https://open.spotify.com/track/7t3wklxMH2VWU3VllAdMFz" target="_blank" rel="noopener">Tocando só a prévia — toque para ouvir completa no Spotify</a>
-
-<script>
-{
-let ctl=null,opened=false;
-const box=document.getElementById('spbox'),slot=document.getElementById('slot'),openBtn=document.getElementById('open');
-const pin=()=>{if(opened)return;const r=slot.getBoundingClientRect();Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});};
-pin();addEventListener('resize',pin);
-const iv=setInterval(()=>{if(opened)clearInterval(iv);else pin();},300);
-const doOpen=()=>{if(opened)return;opened=true;document.body.classList.add('opened');openBtn.click();};
-openBtn.addEventListener('click',()=>{if(!opened){opened=true;document.body.classList.add('opened');}});
-window.onSpotifyIframeApiReady=API=>{
-  API.createController(document.getElementById('spot'),{uri:'spotify:track:7t3wklxMH2VWU3VllAdMFz',width:'100%',height:152},c=>{
-    ctl=c;
-    c.addListener('playback_update',e=>{
-      const d=e.data||{};
-      if(d.isPaused===false&&d.position>0)doOpen();
-      if(d.duration>0)document.body.classList.toggle('preview',d.duration<=31000);
-    });
-  });
-};
-document.getElementById('again').addEventListener('click',()=>{if(ctl){try{ctl.seek(0);ctl.resume()}catch(e){}}});
-}
-</script>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+<div id="bar">
+  <iframe title="Tinta de Amor no Spotify" src="https://open.spotify.com/embed/track/7t3wklxMH2VWU3VllAdMFz?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+</div>
 </body>
 </html>
