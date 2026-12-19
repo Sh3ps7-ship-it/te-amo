@@ -538,17 +538,22 @@ body{padding-bottom:110px}
 <script>
 {
 const VID='qXznQcYrc_I',START=45; // começa no refrão
-let pl=null,ready=false,want=false;
+let pl=null,ready=false,want=false,userPaused=false;
 const btn=document.getElementById('ytp');
 window.onYouTubeIframeAPIReady=()=>{
   pl=new YT.Player('yt',{videoId:VID,playerVars:{start:START,playsinline:1,rel:0,modestbranding:1,controls:0},
     events:{onReady:()=>{ready=true;if(want)pl.playVideo();},
-            onStateChange:e=>{btn.textContent=e.data===1?'Pausar':'Tocar';}}});
+            onStateChange:e=>{
+              btn.textContent=e.data===1?'Pausar':'Tocar';
+              if(e.data===0){pl.seekTo(START,true);pl.playVideo();}            // acabou: recomeça no refrão
+              else if(e.data===2&&want&&!userPaused){setTimeout(()=>{if(!userPaused)pl.playVideo();},400);} // parou sozinha: continua
+            }}});
 };
-const play=()=>{want=true;if(ready)pl.playVideo();};
+const play=()=>{want=true;userPaused=false;if(ready)pl.playVideo();};
 document.getElementById('open').addEventListener('click',play);
-btn.addEventListener('click',()=>{if(!ready){want=true;return;}pl.getPlayerState()===1?pl.pauseVideo():pl.playVideo();});
-document.getElementById('again').addEventListener('click',()=>{if(ready){pl.seekTo(START,true);pl.playVideo();}});
+btn.addEventListener('click',()=>{if(!ready){want=true;return;}if(pl.getPlayerState()===1){userPaused=true;pl.pauseVideo();}else{userPaused=false;want=true;pl.playVideo();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&want&&!userPaused)pl.playVideo();});
+document.getElementById('again').addEventListener('click',()=>{userPaused=false;want=true;if(ready){pl.seekTo(START,true);pl.playVideo();}});
 }
 </script>
 <script src="https://www.youtube.com/iframe_api" async></script>
