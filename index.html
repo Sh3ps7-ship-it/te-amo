@@ -38,6 +38,14 @@ button:focus-visible,.btn:focus-visible,label:focus-within{outline:3px solid var
     <button id="open">Toque para abrir</button>
   </div>
 </div>
+<script>
+document.getElementById('open').addEventListener('click',function(){
+  document.getElementById('intro').classList.add('off');
+  document.body.classList.add('go');
+  window.__open=1;
+  if(window.__start)window.__start();
+});
+</script>
 
 <style>
 main{display:flex;flex-direction:column;align-items:center;padding:20px 16px 8px;position:relative;overflow:hidden}
@@ -113,9 +121,9 @@ main{display:flex;flex-direction:column;align-items:center;padding:20px 16px 8px
   <audio id="au" loop></audio>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-{
+function init3D(){
+if(window.__bq3d||window.__no3d)return;
 const T=window.THREE,cv=document.getElementById('g');
 try{
   if(!T)throw new Error('three');
@@ -278,9 +286,17 @@ try{
   };
   requestAnimationFrame(frame);
   window.__bq3d={start:()=>{t0=performance.now();rot=0;vel=0;}};
-}catch(e){console.warn(e);cv.hidden=true;}
+  if(window.__open)window.__bq3d.start();
+}catch(e){console.warn(e);no3D();}
 }
+function no3D(){
+  if(window.__bq3d||window.__no3d)return;
+  window.__no3d=1;
+  if(window.__show2D)window.__show2D();
+}
+setTimeout(no3D,15000);
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" async onload="init3D()" onerror="no3D()"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -504,19 +520,16 @@ $('file').addEventListener('change',e=>{
 });
 pp.addEventListener('click',()=>{au.paused?au.play().catch(()=>{}):au.pause();});
 
-const B3=window.__bq3d;
-if(!B3){$('b').hidden=false;$('hint').hidden=true;render(99);}
+window.__show2D=()=>{$('g').hidden=true;$('b').hidden=false;$('hint').hidden=true;render(99);if(window.__open)play();};
+if(window.__no3d)window.__show2D();
 const start=()=>{
   document.body.classList.remove('go');void document.body.offsetWidth;
   document.body.classList.add('go');
-  B3?B3.start():play();
+  if(window.__bq3d)window.__bq3d.start();else if(window.__no3d)play();
   clearTimeout(petTimer);petTimer=setTimeout(petals,5000);
 };
-$('open').addEventListener('click',()=>{
-  $('intro').classList.add('off');
-  if(au.src)au.play().catch(()=>{});
-  start();
-});
+window.__start=()=>{if(au.src)au.play().catch(()=>{});start();};
+if(window.__open)window.__start();
 $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth'});start();});
 }
 </script>
