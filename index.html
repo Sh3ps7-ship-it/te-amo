@@ -28,7 +28,7 @@ button:focus-visible,.btn:focus-visible,label:focus-within{outline:3px solid var
 #intro p{margin:0 0 28px;color:var(--soft)}
 #open{background:none;color:var(--soft);font-size:14px;text-decoration:underline;margin-top:6px}
 .cta{font-weight:700;color:var(--acc)!important;font-size:18px;margin:0 0 12px!important;animation:beat 1.6s ease-in-out infinite}
-#slot{width:min(86vw,480px);aspect-ratio:16/9;margin:0 auto}
+#slot{width:min(90vw,480px);height:152px;margin:0 auto}
 .seal{width:96px;height:96px;margin:0 auto 20px}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 </style>
@@ -525,51 +525,38 @@ $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth
 }
 </script>
 <style>
-#ytbox{position:fixed;z-index:7;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;transition:all .6s ease}
-#ytbox iframe{width:100%;height:100%;display:block;border:0}
-body.opened #ytbox{left:12px!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:144px!important}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -6px 24px rgb(80 0 30 / .2);display:none}
-body.opened #bar{display:block}
-#bar>div{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center;padding-left:150px;min-height:81px}
-#bar b{display:block;font-size:16px}#bar small{color:var(--soft);font-size:13px}
-#ytp{background:var(--acc);color:#fff;margin-left:auto;padding:10px 16px}
-#yterr{display:none;color:var(--soft);font-size:14px;margin-top:8px}
-body.opened{padding-bottom:110px}
+#spbox{position:fixed;z-index:7;border-radius:12px;overflow:hidden;height:152px;transition:all .6s ease}
+#spbox iframe{display:block}
+body.opened #spbox{left:10px!important;right:10px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:640px;margin:0 auto;height:80px}
+body.opened{padding-bottom:150px}
+#full{display:none;position:fixed;z-index:7;left:10px;right:10px;bottom:calc(94px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;text-align:center;background:#1db954;color:#07210f;font-weight:700;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgb(0 0 0 / .2)}
+body.opened.preview #full{display:block}
 </style>
-<div id="ytbox"><div id="yt"></div></div>
-<div id="bar"><div>
-  <div><b>Tinta de Amor</b><small>Henrique &amp; Juliano</small></div>
-  <button id="ytp">Pausar</button>
-</div></div>
+<div id="spbox"><div id="spot"></div></div>
+<a id="full" href="https://open.spotify.com/track/7t3wklxMH2VWU3VllAdMFz" target="_blank" rel="noopener">Tocando só a prévia — toque para ouvir completa no Spotify</a>
 
 <script>
 {
-const VID='qXznQcYrc_I';
-let pl=null,ready=false,want=false,userPaused=false,opened=false;
-const box=document.getElementById('ytbox'),slot=document.getElementById('slot'),btn=document.getElementById('ytp'),openBtn=document.getElementById('open');
-// enquanto a tela de abertura está visível, o vídeo fica em cima do espaço reservado
+let ctl=null,opened=false;
+const box=document.getElementById('spbox'),slot=document.getElementById('slot'),openBtn=document.getElementById('open');
 const pin=()=>{if(opened)return;const r=slot.getBoundingClientRect();Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});};
-pin();addEventListener('resize',pin);new ResizeObserver(pin).observe(slot);
+pin();addEventListener('resize',pin);
 const iv=setInterval(()=>{if(opened)clearInterval(iv);else pin();},300);
-const doOpen=()=>{if(opened)return;opened=true;want=true;document.body.classList.add('opened');openBtn.click();};
+const doOpen=()=>{if(opened)return;opened=true;document.body.classList.add('opened');openBtn.click();};
 openBtn.addEventListener('click',()=>{if(!opened){opened=true;document.body.classList.add('opened');}});
-window.onYouTubeIframeAPIReady=()=>{
-  pl=new YT.Player('yt',{videoId:VID,playerVars:{playsinline:1,rel:0,modestbranding:1},
-    events:{
-      onReady:()=>{ready=true;},
-      onError:()=>{const p=document.createElement('p');p.id='yterr';p.style.display='block';p.innerHTML='Não deu para carregar o vídeo aqui. <a href="https://www.youtube.com/watch?v='+VID+'" target="_blank" rel="noopener">Ouvir no YouTube</a>';slot.after(p);},
-      onStateChange:e=>{
-        if(e.data===1){doOpen();btn.textContent='Pausar';}
-        else btn.textContent='Tocar';
-        if(e.data===0){pl.seekTo(0,true);pl.playVideo();}
-        else if(e.data===2&&want&&!userPaused){setTimeout(()=>{if(!userPaused)pl.playVideo();},400);}
-      }}});
+window.onSpotifyIframeApiReady=API=>{
+  API.createController(document.getElementById('spot'),{uri:'spotify:track:7t3wklxMH2VWU3VllAdMFz',width:'100%',height:152},c=>{
+    ctl=c;
+    c.addListener('playback_update',e=>{
+      const d=e.data||{};
+      if(d.isPaused===false&&d.position>0)doOpen();
+      if(d.duration>0)document.body.classList.toggle('preview',d.duration<=31000);
+    });
+  });
 };
-btn.addEventListener('click',()=>{if(!ready)return;if(pl.getPlayerState()===1){userPaused=true;pl.pauseVideo();}else{userPaused=false;want=true;pl.playVideo();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&want&&!userPaused)pl.playVideo();});
-document.getElementById('again').addEventListener('click',()=>{userPaused=false;want=true;if(ready){pl.seekTo(0,true);pl.playVideo();}});
+document.getElementById('again').addEventListener('click',()=>{if(ctl){try{ctl.seek(0);ctl.resume()}catch(e){}}});
 }
 </script>
-<script src="https://www.youtube.com/iframe_api" async></script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>
