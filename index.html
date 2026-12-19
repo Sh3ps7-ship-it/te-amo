@@ -35,7 +35,7 @@ button:focus-visible,.btn:focus-visible,label:focus-within{outline:3px solid var
     <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z" fill="#e91e63"/></svg>
     <h1>Para Laina</h1>
     <p>Tem uma coisa aqui que eu fiz pra você.</p>
-    <a id="open" class="btn" href="https://open.spotify.com/track/7t3wklxMH2VWU3VllAdMFz" target="_blank" rel="noopener">Toque para abrir</a>
+    <button id="open">Toque para abrir</button>
   </div>
 </div>
 <script>
@@ -45,10 +45,10 @@ document.getElementById('open').addEventListener('click',function(){
   window.__open=1;window.__tapT=Date.now();
   if(window.__start)window.__start();
 });
-// quando ela voltar do Spotify, o buquê desabrocha de novo para ela ver
-document.addEventListener('visibilitychange',function(){
-  if(document.hidden){if(window.__tapT&&Date.now()-window.__tapT<8000)window.__left=1;}
-  else if(window.__left){window.__left=0;if(window.__start)window.__start();}
+// dá play no Spotify da página, sem sair do site
+document.getElementById('open').addEventListener('click',function(){
+  var f=document.getElementById('spf');
+  try{f.contentWindow.postMessage({command:'resume'},'*');}catch(e){}
 });
 </script>
 
@@ -544,7 +544,7 @@ $('again').addEventListener('click',()=>{window.scrollTo({top:0,behavior:'smooth
 body{padding-bottom:110px}
 </style>
 <div id="bar">
-  <iframe title="Tinta de Amor no Spotify" src="https://open.spotify.com/embed/track/7t3wklxMH2VWU3VllAdMFz?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+  <iframe id="spf" title="Tinta de Amor no Spotify" src="https://open.spotify.com/embed/track/7t3wklxMH2VWU3VllAdMFz?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
 </div>
 </body>
 </html>
